@@ -1,4 +1,4 @@
-﻿var CPlants = NewO({
+﻿﻿var CPlants = NewO({
 	name : "Plants",
 	HP : 300,
 	PKind : 1,
@@ -3731,6 +3731,168 @@ oCactus = InheritO(CPlants, {
 	CName : "金葵花奖杯",
 	PicArr : ["images/interface/0.gif", "images/interface/0.gif"],
 	Tooltip : "恭喜你通过了本挑战关！"
+}), oExplosionPea = InheritO(oPeashooter, {
+	EName : "oExplosionPea",
+	CName : "爆裂豌豆射手",
+	width : 71,
+	height : 71,
+	beAttackedPointR : 51,
+	SunNum : 200,
+	coolTime : 7.5,
+	BKind : 1,
+	AudioArr : ["splat1", "splat2", "splat3", "plastichit", "shieldhit", "shieldhit2", "cherrybomb"],
+	PicArr : ["images/Card/Plants/Repeater.png", "images/Plants/Peashooter/Peashooter.gif", "images/Plants/Peashooter/Peashooter.gif", "images/Plants/PB10.gif", "images/Plants/PeaBulletHit2.gif"],
+	Tooltip : "发射爆裂豌豆，击中僵尸后爆炸造成溅射伤害",
+	Produce : '爆裂豌豆射手发射的豌豆经过火炬强化后，击中首个僵尸会爆炸，对周围小范围僵尸造成溅射伤害。<p>伤害：<font color="#FF0000">中等，溅射伤害</font><br>范围：<font color="#FF0000">直线射击，击中后爆炸溅射</font></p>爆裂豌豆射手总是很有激情，他说："为什么只伤害一个？让爆炸来得更猛烈些吧！"',
+	PrivateBirth : function(a) {
+		a.BulletEle = NewImg(0, a.PicArr[3], "left:" + (a.AttackedLX - 40) + "px;top:" + (a.pixelTop + 3) + "px;visibility:hidden;z-index:" + (a.zIndex + 2))
+	},
+	PrivateDie : function(a) {
+		a.BulletEle = null
+	},
+	NormalAttack : function() {
+		var a = this, b = "EPB" + Math.random();
+		EditEle(a.BulletEle.cloneNode(false), {
+			id : b
+		}, 0, EDPZ);
+		oSym.addTask(15, function(d) {
+			var c = $(d);
+			c && SetVisible(c)
+		}, [b]);
+		oSym.addTask(1, function(f, j, h, c, n, i, m, k, o, g) {
+			var l, e = GetC(n), d = oZ["getZ" + c](n, i);
+			if (d && d.Altitude == 1) {
+				PlayAudio("cherrybomb");
+				var p = d.ZX, q = d.R, r = oZ.getArZ(p - 80, p + 80, q), s = r.length, t;
+				while (s--) {
+					(t = r[s]).Altitude < 2 && t.getThump()
+				}
+				(SetStyle(j, {
+					left : o + 28 + "px"
+				})).src = "images/Plants/CherryBomb/Boom.gif";
+				oSym.addTask(10, ClearChild, [j])
+			} else {
+				(n += ( l = !c ? 5 : -5)) < oS.W && n > 100 ? (j.style.left = (o += l) + "px", oSym.addTask(1, arguments.callee, [f, j, h, c, n, i, m, k, o, g])) : ClearChild(j)
+			}
+		}, [b, $(b), 40, 0, a.AttackedLX, a.R, 1, 0, a.AttackedLX - 40, oGd.$Torch])
+	}
+}), oSunMine = InheritO(oPotatoMine, {
+	EName : "oSunMine",
+	CName : "阳光地雷",
+	width : 75,
+	height : 55,
+	beAttackedPointR : 55,
+	SunNum : 50,
+	coolTime : 30,
+	Stature : -1,
+	HP : 1000,
+	AudioArr : ["potato_mine"],
+	PicArr : ["images/Card/Plants/SunShroom.png", "images/Plants/PotatoMine/PotatoMine.gif", "images/Plants/PotatoMine/PotatoMine.gif", "images/Plants/PotatoMine/PotatoMineNotReady.gif", "images/Plants/PotatoMine/PotatoMine_mashed.gif", "images/Plants/PotatoMine/ExplosionSpudow.gif"],
+	Tooltip : "爆炸时生产阳光的地雷<br>需要时间安放",
+	Produce : '阳光地雷具有土豆雷的威力，爆炸时还能生产阳光。<p>伤害：<font color="#FF0000">巨大</font><br>范围：<font color="#FF0000">一个小区域内的所有僵尸</font><br>效果：<font color="#FF0000">爆炸时生产阳光</font></p>阳光地雷总是很慷慨，它说："爆炸不是结束，而是新的开始——让阳光洒满大地！"',
+	CanGrow : function(c, b, e) {
+		var a = b + "_" + e, d = oS.ArP;
+		return d ? oGd.$LF[b] == 1 ? (e > 0 && e < d.ArC[1] && !(oGd.$Crater[a] || oGd.$Tombstones[a] || c[1])) : c[0] && !c[1] : oGd.$LF[b] == 1 ? !(e < 1 || e > 9 || oGd.$Crater[a] || oGd.$Tombstones[a] || c[1]) : c[0] && !c[1]
+	},
+	PrivateBirth : function(b, a) {
+		!a && oSym.addTask(1500, function(d) {
+			var c = $P[d];
+			c && ($(d).childNodes[1].src = "images/Plants/PotatoMine/PotatoMine.gif", c.Status = 1, c.canTrigger = 1, c.getHurt = c.getHurt2)
+		}, [b.id]);
+		oSym.addTask(3000, function(e) {
+			var d = $P[e];
+			if (d && d.Status == 1) {
+				AppearSun(Math.floor(GetX(d.C) - 40 + Math.random() * 41), GetY(d.R), 25, 0);
+				oSym.addTask(3000, arguments.callee, [e])
+			}
+		}, [b.id])
+	},
+	NormalAttack : function(j, h, e) {
+		var g = this, b = g.id, d = $(b), c = oZ.getArZ(j, h, e), f = c.length, a;
+		AppearSun(Math.floor(GetX(g.C) - 40 + Math.random() * 41), GetY(g.R), 50, 0);
+		AppearSun(Math.floor(GetX(g.C) - 60 + Math.random() * 41), GetY(g.R), 25, 0);
+		AppearSun(Math.floor(GetX(g.C) - 20 + Math.random() * 41), GetY(g.R), 25, 0);
+		while (f--) {
+			( a = c[f]).Altitude < 2 && a.getThump()
+		}
+		g.Die(1);
+		PlayAudio("potato_mine");
+		EditEle(d.childNodes[1], {
+			src : "images/Plants/PotatoMine/PotatoMine_mashed.gif"
+		}, {
+			width : "132px",
+			height : "93px",
+			left : "-40px",
+			top : "-20px"
+		});
+		NewImg(0, "images/Plants/PotatoMine/ExplosionSpudow.gif", "left:-90px;top:-40px", d);
+		oSym.addTask(200, function(i) {
+			ClearChild(i.lastChild);
+			oSym.addTask(100, ClearChild, [i])
+		}, [d])
+	}
+}), oCorrosivePumpkin = InheritO(oPumpkinHead, {
+	EName : "oCorrosivePumpkin",
+	CName : "腐蚀南瓜",
+	width : 97,
+	height : 67,
+	beAttackedPointL : 15,
+	beAttackedPointR : 82,
+	SunNum : 200,
+	PKind : 2,
+	HP : 4000,
+	coolTime : 30,
+	zIndex : 1,
+	AudioArr : ["fume", "kernelpult", "kernelpult2"],
+	PicArr : ["images/Card/Plants/PumpkinHead.png", "images/Plants/PumpkinHead/PumpkinHead.gif", "images/Plants/PumpkinHead/PumpkinHead.gif", "images/Plants/PumpkinHead/PumpkinHead1.gif", "images/Plants/PumpkinHead/PumpkinHead2.gif", "images/Plants/PumpkinHead/pumpkin_damage1.gif", "images/Plants/PumpkinHead/pumpkin_damage2.gif", "images/Plants/PumpkinHead/Pumpkin_back.gif", "images/Plants/FumeShroom/FumeShroomBullet.gif"],
+	Tooltip : "具有防御能力和腐蚀攻击效果的南瓜",
+	Produce : '腐蚀南瓜结合了南瓜头的防御能力和大喷菇的腐蚀攻击效果。<p>韧性：<font color="#FF0000">高</font><br>攻击：<font color="#FF0000">范围腐蚀攻击</font><br>特点：<font color="#FF0000">可以种在其他植物上</font></p>腐蚀南瓜说："我不仅能保护你，还能主动出击！让腐蚀之雾笼罩敌人吧！"',
+	PrivateBirth : function(b) {
+		var a = b.id;
+		NewEle(a + "_Bullet", "div", "position:absolute;visibility:hidden;width:343px;height:62px;left:" + b.AttackedRX + "px;top:" + (b.pixelTop + 5) + "px;background:url(images/Plants/FumeShroom/FumeShroomBullet.gif);z-index:" + (b.zIndex + 1), 0, EDPZ)
+	},
+	PrivateDie : function(a) {
+		ClearChild($(a.id + "_Bullet"));
+		ClearChild($(a.id + "_2"))
+	},
+	getTriggerRange : function(a, b, c) {
+		return [[b, Math.min(c + 330, oS.W), 0]]
+	},
+	NormalAttack : function() {
+		PlayAudio("fume");
+		var f = this, d = oZ.getArZ(f.AttackedLX, Math.min(f.AttackedRX + 330, oS.W), f.R), e = d.length, g, c = f.id, b = $(c), a = c + "_Bullet";
+		while (e--) {
+			( g = d[e]).Altitude < 2 && g.getHit1(g, 30)
+		}
+		oSym.addTask(100, function(i) {
+			PlayAudio(["kernelpult", "kernelpult2"][Math.floor(Math.random() * 2)]);
+			--i && oSym.addTask(100, arguments.callee, [i])
+		}, [2]);
+		SetVisible($(a));
+		ImgSpriter(a, c, [["0 0", 9, 1], ["0 -62px", 9, 2], ["0 -124px", 9, 3], ["0 -186px", 9, 4], ["0 -248px", 9, 5], ["0 -310px", 9, 6], ["0 -372px", 9, 7], ["0 -434px", 9, -1]], 0, function(i, j) {
+			var h = $(j);
+			$P[j] && SetHidden($(i))
+		})
+	},
+	getHurt : function(e, c, b) {
+		var d = this, f = d.id, a = $(f);
+		if (d.canTrigger && d.Status != undefined) {
+			d.NormalAttack()
+		}
+		switch (true) {
+			case c && c < 3 :
+				d.Die(1);
+				break;
+			case (d.HP -= b) < 1 :
+				d.Die();
+				break;
+			case d.HP < 1334 :
+				d.HurtStatus < 2 && (d.HurtStatus = 2, a.childNodes[1].src = "images/Plants/PumpkinHead/pumpkin_damage2.gif");
+				break;
+			case d.HP < 2667 :
+				d.HurtStatus < 1 && (d.HurtStatus = 1, a.childNodes[1].src = "images/Plants/PumpkinHead/pumpkin_damage1.gif", $(f + "_2").src = "images/Plants/PumpkinHead/Pumpkin_back.gif")
+		}
+	}
 }), oShovel = InheritO(CPlants, {
 	EName : "oShovel",
 	CName : "铲子",
