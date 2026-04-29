@@ -2104,7 +2104,7 @@ InitGame = function() {
         innerHTML: '<span style="line-height:23px;font-size:15px;font-family:&#x9ED1;&#x4F53;;color:#F60;top:32px">欢迎体验<span style="font-family:Verdana;font-weight:700">新版植物大战僵尸JS</span>,程序是玩家自制,与任何盈利公司无关。<span style="font-family:Verdana;font-weight:700">LonelyStar与江南游戏开发社</span>保留对该程序版权所有,游戏题材、素材、音效归Popcap Games，Electronic Arts所有，个别背景音乐来源免费音乐网站。如您需要转载，请保留以上版权说明，不然视盗版处理。</span>'
     },
     0), a.firstChild);
-   // LoadLvl();
+   oS.GameMode = "plant";
    LoadLvl();
     
 },
@@ -2137,7 +2137,10 @@ LoadLvl = function(e, c) {
         document.getElementsByTagName("head").item(0))
     },
     [e && b ? 0 : e]);
-    $("aLvlLink").href = "html/2-1" + (e && !isNaN(e) ? "-" + e: "") + ".htm"
+    var aLvlLink = $("aLvlLink");
+    if (aLvlLink) {
+        aLvlLink.href = "html/2-1" + (e && !isNaN(e) ? "-" + e: "") + ".htm";
+    }
 },
 AppearTombstones = function(n, e, m) {
     var r = oGd.$Tombstones,
