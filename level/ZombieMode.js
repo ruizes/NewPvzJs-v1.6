@@ -158,8 +158,7 @@ SpawnPlant = function(type, row, col) {
     
     plantHTML += '</div>';
     
-    var tempDiv = NewEle(0, "div", "", {}, EDPZ);
-    tempDiv.innerHTML = plantHTML;
+    EDAll.innerHTML += plantHTML;
     plant.Element = $(plant.id);
     
     ZombieMode.Plants.push(plant);
@@ -175,8 +174,7 @@ CreatePlayerZombie = function() {
         '<img id="PlayerZombieBody" src="images/Zombies/Zombie/Zombie.gif" style="width:120px;height:130px;">' +
     '</div>';
     
-    var tempDiv = NewEle(0, "div", "", {}, EDPZ);
-    tempDiv.innerHTML = zombieHTML;
+    EDAll.innerHTML += zombieHTML;
     ZombieMode.PlayerZombie = $("PlayerZombie");
     
     UpdatePlayerPosition();
@@ -188,8 +186,7 @@ CreateBrain = function() {
         '<div style="position:absolute;top:85px;left:0;width:80px;text-align:center;font-size:12px;color:#FF0;font-weight:bold;font-family:Yahei Mono;text-shadow:1px 1px 2px #000;">目标</div>' +
     '</div>';
     
-    var tempDiv = NewEle(0, "div", "", {}, EDPZ);
-    tempDiv.innerHTML = brainHTML;
+    EDAll.innerHTML += brainHTML;
 };
 
 UpdatePlayerPosition = function() {
@@ -384,7 +381,7 @@ FireProjectile = function(plant) {
     var y = GetY(plant.row + 1) - 40;
     
     var proj = {
-        id: "ZModeProj_" + Math.random(),
+        id: "ZModeProj_" + Math.random().toString(36).substr(2, 9),
         x: x,
         y: y,
         row: plant.row,
@@ -404,8 +401,7 @@ FireProjectile = function(plant) {
     
     projHTML += '</div>';
     
-    var tempDiv = NewEle(0, "div", "", {}, EDPZ);
-    tempDiv.innerHTML = projHTML;
+    EDAll.innerHTML += projHTML;
     proj.Element = $(proj.id);
     
     ZombieMode.Projectiles.push(proj);
@@ -478,20 +474,26 @@ ZombieModeGameOver = function() {
         '</div>' +
     '</div>';
     
-    var tempDiv = NewEle(0, "div", "", {}, EDPZ);
-    tempDiv.innerHTML = gameOverHTML;
+    EDAll.innerHTML += gameOverHTML;
     
-    $("ZombieModeRetryBtn").onclick = function() {
-        PlayAudio("buttonclick");
-        ClearChild($("ZombieModeGameOver"));
-        ResetZombieMode();
-    };
+    var retryBtn = $("ZombieModeRetryBtn");
+    var backBtn = $("ZombieModeBackBtn");
     
-    $("ZombieModeBackBtn").onclick = function() {
-        PlayAudio("buttonclick");
-        clearInterval(ZombieMode.GameLoop);
-        SelectModal(0);
-    };
+    if (retryBtn) {
+        retryBtn.onclick = function() {
+            PlayAudio("buttonclick");
+            ClearChild($("ZombieModeGameOver"));
+            ResetZombieMode();
+        };
+    }
+    
+    if (backBtn) {
+        backBtn.onclick = function() {
+            PlayAudio("buttonclick");
+            clearInterval(ZombieMode.GameLoop);
+            SelectModal(0);
+        };
+    }
 };
 
 ZombieModeWin = function() {
@@ -511,19 +513,25 @@ ZombieModeWin = function() {
         '</div>' +
     '</div>';
     
-    var tempDiv = NewEle(0, "div", "", {}, EDPZ);
-    tempDiv.innerHTML = winHTML;
+    EDAll.innerHTML += winHTML;
     
-    $("ZombieModeWinNextBtn").onclick = function() {
-        PlayAudio("buttonclick");
-        ClearChild($("ZombieModeWin"));
-        ResetZombieMode();
-    };
+    var nextBtn = $("ZombieModeWinNextBtn");
+    var backBtn = $("ZombieModeWinBackBtn");
     
-    $("ZombieModeWinBackBtn").onclick = function() {
-        PlayAudio("buttonclick");
-        SelectModal(0);
-    };
+    if (nextBtn) {
+        nextBtn.onclick = function() {
+            PlayAudio("buttonclick");
+            ClearChild($("ZombieModeWin"));
+            ResetZombieMode();
+        };
+    }
+    
+    if (backBtn) {
+        backBtn.onclick = function() {
+            PlayAudio("buttonclick");
+            SelectModal(0);
+        };
+    }
 };
 
 ResetZombieMode = function() {
