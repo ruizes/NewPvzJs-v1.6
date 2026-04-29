@@ -3797,13 +3797,18 @@ oCactus = InheritO(CPlants, {
 	PrivateBirth : function(b, a) {
 		!a && oSym.addTask(1500, function(d) {
 			var c = $P[d];
-			c && ($(d).childNodes[1].src = "images/Plants/PotatoMine/PotatoMine.gif", c.Status = 1, c.canTrigger = 1, c.getHurt = c.getHurt2)
-		}, [b.id]);
-		oSym.addTask(3000, function(e) {
-			var d = $P[e];
-			if (d && d.Status == 1) {
-				AppearSun(Math.floor(GetX(d.C) - 40 + Math.random() * 41), GetY(d.R), 25, 0);
-				oSym.addTask(3000, arguments.callee, [e])
+			if (c) {
+				$(d).childNodes[1].src = "images/Plants/PotatoMine/PotatoMine.gif";
+				c.Status = 1;
+				c.canTrigger = 1;
+				c.getHurt = c.getHurt2;
+				(function produceSunLoop() {
+					var plant = $P[d];
+					if (plant && plant.Status == 1) {
+						AppearSun(Math.floor(GetX(plant.C) - 40 + Math.random() * 41), GetY(plant.R), 25, 0);
+						oSym.addTask(3000, produceSunLoop);
+					}
+				})();
 			}
 		}, [b.id])
 	},
@@ -3845,8 +3850,16 @@ oCactus = InheritO(CPlants, {
 	zIndex : 1,
 	AudioArr : ["fume", "kernelpult", "kernelpult2"],
 	PicArr : ["images/Card/Plants/PumpkinHead.png", "images/Plants/PumpkinHead/PumpkinHead.gif", "images/Plants/PumpkinHead/PumpkinHead.gif", "images/Plants/PumpkinHead/PumpkinHead1.gif", "images/Plants/PumpkinHead/PumpkinHead2.gif", "images/Plants/PumpkinHead/pumpkin_damage1.gif", "images/Plants/PumpkinHead/pumpkin_damage2.gif", "images/Plants/PumpkinHead/Pumpkin_back.gif", "images/Plants/FumeShroom/FumeShroomBullet.gif"],
+	canTrigger : 1,
 	Tooltip : "具有防御能力和腐蚀攻击效果的南瓜",
 	Produce : '腐蚀南瓜结合了南瓜头的防御能力和大喷菇的腐蚀攻击效果。<p>韧性：<font color="#FF0000">高</font><br>攻击：<font color="#FF0000">范围腐蚀攻击</font><br>特点：<font color="#FF0000">可以种在其他植物上</font></p>腐蚀南瓜说："我不仅能保护你，还能主动出击！让腐蚀之雾笼罩敌人吧！"',
+	InitTrigger : function(c, b, f, a, h, g) {
+		var j = {}, i = c.getTriggerR(f), e = i[0], d = i[1];
+		do {
+			oT.add(e, j[e] = c.getTriggerRange(e, h, g), b)
+		} while ( e ++!= d );
+		c.oTrigger = j
+	},
 	PrivateBirth : function(b) {
 		var a = b.id;
 		NewEle(a + "_Bullet", "div", "position:absolute;visibility:hidden;width:343px;height:62px;left:" + b.AttackedRX + "px;top:" + (b.pixelTop + 5) + "px;background:url(images/Plants/FumeShroom/FumeShroomBullet.gif);z-index:" + (b.zIndex + 1), 0, EDPZ)
@@ -3876,9 +3889,6 @@ oCactus = InheritO(CPlants, {
 	},
 	getHurt : function(e, c, b) {
 		var d = this, f = d.id, a = $(f);
-		if (d.canTrigger && d.Status != undefined) {
-			d.NormalAttack()
-		}
 		switch (true) {
 			case c && c < 3 :
 				d.Die(1);
