@@ -1,5 +1,5 @@
-﻿oS.Init({
-    PName: [oPeashooter, oSunFlower, oCherryBomb, oWallNut, oPotatoMine, oSnowPea, oChomper, oRepeater],
+﻿﻿oS.Init({
+    PName: [oSunFlower, oPeashooter, oCherryBomb, oWallNut, oPotatoMine, oSnowPea, oChomper, oRepeater, oExplosionPea, oSunMine, oCorrosivePumpkin],
     ZName: [oZombie, oZombie2, oZombie3, oConeheadZombie, oPoleVaultingZombie, oBucketheadZombie],
     PicArr: ["images/interface/background1.jpg", "images/interface/ZombieNoteSmall.png", "images/interface/ZombieNote1.png"],
     backgroundImage: "images/interface/background1.jpg",
